@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unstuck prototype</title>
+<style>
+:root{--ink:#14213d;--mute:#5b6780;--line:#dce2ec;--bg:#f5f7fa;--blue:#1f5eff;--soft:#eaf0ff;--amber:#8a5200;--amberbg:#fff4dc;--green:#0b6b43;--greenbg:#e4f6ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+header b{font-size:19px}header span,.mute{color:var(--mute);font-size:14px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px;text-wrap:balance}h2{font-size:17px;margin:0 0 12px}p{margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+button{font:inherit;font-weight:600;border-radius:8px;padding:11px 18px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}button.link{border:0;background:none;padding:6px 0;color:var(--blue)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #9db9ff;outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.num{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:#e8a72e;overflow:hidden;margin:18px 0 8px}.bar i{display:block;height:100%;background:var(--blue)}
+.case{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}.case p{margin:0}
+.chat{background:#e5f5df;border-radius:4px 12px 12px;padding:12px 14px;margin-bottom:12px}
+.warn{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:12px 14px;margin:12px 0}.ok{background:var(--greenbg);color:var(--green);border-radius:8px;padding:12px 14px;margin:12px 0}
+label.opt{display:flex;gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer}label.opt:has(input:checked){border-color:var(--blue);background:var(--soft)}label.opt small{display:block;color:var(--mute);font-size:14px}
+.step{display:flex;align-items:center;gap:12px;margin:14px 0}.step button{width:44px;height:44px;padding:0;font-size:20px}
+textarea{width:100%;min-height:200px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+svg{width:100%;height:auto;display:block;border-radius:8px}
+.demo{border-top:1px dashed #9aa6bd;margin-top:24px;padding-top:16px}.demo p{color:var(--mute);font-size:14px;margin-bottom:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.case{grid-template-columns:1fr auto}.case button,.case .mute.end{grid-column:1/-1}h1{font-size:24px}header span{font-size:12px}}
+</style></head><body>
+<header><b>Unstuck</b><span>Student concept. Sample data, scripted AI output.</span></header><main id="app"></main>
+<script>
+const TOTAL=42000,PRICE=420,CLAIM=6,BOXES=100,LIMIT=1000;
+const fresh=()=>({screen:'list',mode:'ask',qty:CLAIM,msg:null,msg2:null,status:'waiting',remember:true,trust:false,late:false});
+let s=fresh();
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const held=()=>(s.mode==='ask'?CLAIM:s.qty)*PRICE, pay=()=>TOTAL-held();
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draft(){
+ if(s.mode==='ask')return `Gupta ji, sorry about the damaged boxes.\n\nPlease pay ${rs(pay())} now for the ${BOXES-CLAIM} good boxes. We'll keep ${rs(held())} aside. Could you send photos of the other 2 damaged boxes so we can settle that too?\n\n- Ramesh`;
+ if(!s.qty)return `Gupta ji, I checked the order and the full bill of ${rs(TOTAL)} still stands. Please call me if you'd like to discuss it.\n\n- Ramesh`;
+ return `Gupta ji, sorry about the damaged boxes. I've taken ${rs(held())} off the bill for ${s.qty} ${s.qty===1?'box':'boxes'}.\n\nThe amount to pay is now ${rs(pay())}.\n\n- Ramesh`;
+}
+const draft2=()=>`Gupta ji, thank you for the ${rs(pay())}.\n\nI'm still waiting for photos of the other 2 damaged boxes. Could you send them, so I can settle the ${rs(held())} we kept aside?\n\n- Ramesh`;
+const photo=`<svg viewBox="0 0 400 170" role="img" aria-label="Illustration of four crushed cardboard boxes"><rect width="400" height="170" fill="#d9dee6"/><rect y="125" width="400" height="45" fill="#b9c1cd"/>${[20,112,204,296].map((x,i)=>`<g transform="translate(${x} ${i%2?52:60})"><path d="M0 20 L26 ${i%2?34:12} L52 26 L84 14 L80 84 L4 82Z" fill="#c1935c"/><path d="M0 20 L26 ${i%2?34:12} L52 26 L84 14 L62 2 L18 5Z" fill="#dcb27c"/><path d="M34 28 L44 48 L33 60 L46 82" fill="none" stroke="#6f4d28" stroke-width="3"/></g>`).join('')}</svg>`;
+const views={
+list:()=>`<h1>₹87,500 is stuck. Only ₹9,420 of it is in question.</h1><p class="mute">Three customers have stopped paying because of a complaint.</p>
+<div class="bar"><i style="width:89.2%"></i></div><p class="mute">₹78,080 not in question (blue), ₹9,420 in question (yellow)</p>
+<div class="card case"><div><h2 style="margin:0">Gupta Stores</h2><p>Says 6 of 100 boxes were damaged</p><p class="mute">14 days late. ${rs(2520)} in question.</p></div><span class="num">₹42,000</span><button class="main" data-go="case">Sort this out</button></div>
+<div class="card case"><div><h2 style="margin:0">Mehta Gifts</h2><p>Says 20 of 100 boxes never arrived</p><p class="mute">11 days late. ₹5,400 in question.</p></div><span class="num">₹27,000</span><span class="mute end">Not in this demo</span></div>
+<div class="card case"><div><h2 style="margin:0">Sharma Traders</h2><p>Says the price on the bill is wrong</p><p class="mute">9 days late. ₹1,500 in question.</p></div><span class="num">₹18,500</span><span class="mute end">Not in this demo</span></div>`,
+case:()=>`<button class="link" data-go="list">Back to stuck payments</button><h1>Gupta Stores is holding ₹42,000 over ₹2,520</h1><p class="mute">Check that this matches what you know.</p>
+<div class="grid"><div class="card"><h2>What Gupta sent</h2><div class="chat">Ramesh bhai 6 box damage nikle, corner se dabe hue. Aap pehle ye sort karo phir payment karta hu</div><p class="mute">"6 boxes turned out damaged, crushed at the corners. Sort this out first, then I'll pay."</p>${photo}<p class="mute" style="margin-top:8px">Photo from the chat (illustration)</p></div>
+<div class="card"><h2>What the AI found</h2><div class="row"><span>Bill INV-1042, 100 boxes</span><span class="num">₹42,000</span></div><div class="row"><span>Price per box, tax included</span><span class="num">₹420</span></div><div class="row"><span>Boxes Gupta says are damaged</span><span class="num">6</span></div><div class="row"><span>Damaged boxes visible in the photo</span><span class="num">4</span></div><div class="row"><span>Gupta's history</span><span class="num">${s.trust?'5 years, 60 orders':'New, 3 orders'}</span></div><div class="row"><span>Earlier complaints</span><span class="num">None</span></div>
+<div class="warn"><b>Not certain:</b> 2 of the 6 boxes aren't in the photo. That's ₹840 of doubt.</div>${s.trust?`<div class="ok"><b>Your rule applies:</b> trusted customers don't need photos when the doubt is ${rs(LIMIT)} or less.</div>`:''}<p>Either way, <b>₹39,480 isn't in question.</b></p><div class="actions"><button class="main" data-go="decide">See the suggestion</button><button data-stop>I'll handle it myself</button></div><div class="demo"><p>Demo: see how the suggestion changes for a different customer</p><button data-trust>${s.trust?'Make Gupta a new customer':'Make Gupta a 5-year customer'}</button></div></div></div>`,
+decide:()=>`<button class="link" data-go="case">Back to what happened</button><h1>${s.mode==='ask'?`Collect ${rs(pay())} now and settle ${rs(held())} later`:s.qty?`Take ${rs(held())} off and collect ${rs(pay())}`:'Ask for the full ₹42,000'}</h1><p class="mute">Nothing is sent until you approve it.</p>
+<div class="grid"><div class="card"><h2>Your decision</h2>
+<label class="opt"><input type="radio" name="m" value="ask" ${s.mode==='ask'?'checked':''}><span><b>Collect ₹39,480 now, ask for the missing photos${s.trust?'':' (suggested)'}</b><small>Gupta pays for the 94 boxes nobody disputes. ₹2,520 stays open until he sends proof.</small></span></label>
+<label class="opt"><input type="radio" name="m" value="accept" ${s.mode==='accept'?'checked':''}><span><b>Settle the whole complaint now${s.trust?' (suggested)':''}</b><small>${s.trust?`Gupta is a trusted customer, and the ₹840 without a photo is under your ${rs(LIMIT)} limit.`:'Faster, but 2 of the 6 boxes have no photo.'}</small></span></label>
+${s.mode==='accept'?`<div class="step"><span>Damaged boxes you accept</span><button data-q="-1" aria-label="One fewer box">−</button><b class="num" aria-live="polite">${s.qty}</b><button data-q="1" aria-label="One more box">+</button></div>`:''}
+<div class="row"><span>Original bill</span><span class="num">₹42,000</span></div><div class="row"><span>${s.mode==='ask'?'Kept aside':'Taken off'}</span><span class="num">${rs(held())}</span></div><div class="row"><b>Gupta pays now</b><span class="num">${rs(pay())}</span></div></div>
+<div class="card"><h2><label for="msg">Message to Gupta</label></h2><textarea id="msg">${esc(s.msg??draft())}</textarea><p class="mute">You can edit this. Changing your decision rewrites it. A payment link for ${rs(pay())} is added.</p><div id="mw"></div><div class="actions"><button class="main" data-send>Approve and send</button><button data-stop>Don't send</button></div></div></div>`,
+sent:()=>{const st=s.status;return `<h1>${st==='paid'?`${rs(pay())} collected`:st==='no'?'Gupta disagrees, so this is back with you':'Sent to Gupta Stores'}</h1><p class="mute">${st==='paid'?(s.mode==='ask'?'₹2,520 is still open until Gupta sends the missing photos.':'The payment is no longer stuck.'):st==='no'?'The AI won\'t make another offer on its own.':'Waiting for Gupta. You can still cancel the link.'}</p>
+<div class="grid"><div class="card"><h2>What Gupta sees</h2><div class="chat" style="white-space:pre-wrap">${esc(s.msg??draft())}</div>${st==='waiting'?`<div class="actions"><button class="main" data-s="paid">Pay ${rs(pay())}</button><button data-s="no">I don't agree</button></div><p class="mute" style="margin-top:12px">For the demo, tap as Gupta would.</p>`:st==='paid'?'<div class="ok">Payment complete</div>':'<div class="warn">Payment link switched off</div>'}</div>
+<div class="card">${st==='waiting'?`<h2>Your options</h2><p>If the offer was a mistake, cancel it before Gupta pays.</p><button data-stop>Cancel the link</button>`:st==='no'?`<h2>What next?</h2><p>Change the offer, or call Gupta and settle it yourself.</p><div class="actions"><button class="main" data-go="decide">Change the offer</button><button data-stop>I'll handle it myself</button></div>`:`<h2>What happens now</h2><div class="row"><span>Collected</span><span class="num">${rs(pay())}</span></div><div class="row"><span>${s.mode==='ask'?'Still open, waiting for photos':'Taken off the bill'}</span><span class="num">${rs(held())}</span></div>${s.mode==='accept'&&s.qty?'<p style="margin-top:12px">Next step: your accountant checks a draft credit note, the record that '+rs(held())+' was taken off this bill.</p>':''}
+<h2 style="margin-top:20px">Remember this decision?</h2><label class="opt"><input type="checkbox" id="rem" ${s.remember?'checked':''}><span>Next time Gupta complains, suggest ${s.mode==='ask'?'asking for photos first':s.qty?'settling it straight away':'asking for the full amount'}<small>This only changes what's suggested. You still approve everything.</small></span></label>${s.mode==='ask'?'<div class="demo"><p>Demo: skip ahead to when Gupta replies</p><div class="actions"><button data-go="photos">Gupta sends the photos</button><button data-go="late">7 days pass, no photos</button><button data-reset>Start the demo again</button></div></div>':'<button data-reset>Start the demo again</button>'}`}</div></div>`},
+late:()=>`<h1>No photos from Gupta after 7 days</h1><p class="mute">₹39,480 is already collected. ₹2,520 is still open. Nothing is sent until you approve it.</p><div class="grid"><div class="card"><h2>Suggested: ask once more</h2><p>Gupta has shown 4 of the 6 boxes. Photos of the other 2 would settle this.</p><div class="row"><span>Already collected</span><span class="num">₹39,480</span></div><div class="row"><span>Still open</span><span class="num">₹2,520</span></div></div><div class="card"><h2><label for="msg2">Message to Gupta</label></h2><textarea id="msg2">${esc(s.msg2??draft2())}</textarea><p class="mute">You can edit this.</p><div class="actions"><button class="main" data-go="asked">Approve and send</button><button data-go="open">Don't send</button></div></div></div>`,
+asked:()=>`<h1>You've asked Gupta again</h1><p class="mute">₹39,480 is collected. ₹2,520 stays open until he replies or you settle it yourself.</p><div class="card"><h2>What Gupta sees</h2><div class="chat" style="white-space:pre-wrap">${esc(s.msg2??draft2())}</div><div class="demo"><p>Demo: skip ahead to when Gupta replies</p><div class="actions"><button data-go="photos">Gupta sends the photos</button><button data-reset>Start the demo again</button></div></div></div>`,
+photos:()=>`<h1>Gupta sent photos of the other 2 boxes</h1><p class="mute">₹39,480 is already collected. ₹2,520 is still open.</p><div class="grid"><div class="card"><h2>What Gupta sent</h2><div class="chat">Ye lo bhai, baaki 2 box ki photo</div><p class="mute">"Here you go, photos of the other 2 boxes."</p>${photo.replace('four','two more').replace(/<g transform="translate\((20|296) .*?<\/g>/g,'')}<p class="mute" style="margin-top:8px">Photo from the chat (illustration)</p></div><div class="card"><h2>What the AI found</h2><div class="row"><span>Damaged boxes claimed</span><span class="num">6</span></div><div class="row"><span>Damaged boxes now in photos</span><span class="num">6</span></div><p style="margin-top:12px">The photos now match the claim. Suggested: take ₹2,520 off and close the bill.</p><p class="mute">Check that the new photos show different boxes.</p><div class="actions"><button class="main" data-go="closed">Take ₹2,520 off</button><button data-go="open">Keep it open</button></div></div></div>`,
+closed:()=>`<h1>Gupta's bill is settled</h1><p class="mute">Nothing is stuck on this order any more.</p><div class="card"><div class="row"><span>Collected</span><span class="num">₹39,480</span></div><div class="row"><span>Taken off for 6 damaged boxes</span><span class="num">₹2,520</span></div><div class="row"><b>Still owed</b><span class="num">₹0</span></div><p style="margin-top:12px">Next step: your accountant checks a draft credit note, the record that ₹2,520 was taken off this bill.</p><button data-reset>Start the demo again</button></div>`,
+open:()=>`<h1>₹2,520 stays open</h1><p>₹39,480 is collected and nothing has been taken off the bill.</p><div class="actions"><button class="main" data-go="${s.late?'late':'photos'}">${s.late?'Back to the reminder':'Look at the photos again'}</button><button data-reset>Start the demo again</button></div>`,
+stopped:()=>`<h1>Nothing more will be sent to Gupta</h1><p>This one is with you now. ${s.wasSent?'The payment link has been cancelled.':'No message or payment link went out.'}</p><div class="actions"><button class="main" data-go="case">Reopen it</button><button data-reset>Start the demo again</button></div>`};
+const app=document.getElementById('app');
+function show(top){app.innerHTML=views[s.screen]();if(top)scrollTo(0,0);check()}
+function check(){const t=document.getElementById('msg'),w=document.getElementById('mw');if(t)w.innerHTML=t.value.includes(rs(pay()))?'':`<div class="warn">Your message doesn't mention ${rs(pay())}, the amount on the link.</div>`}
+app.addEventListener('input',e=>{if(e.target.id==='msg'){s.msg=e.target.value;check()}if(e.target.id==='msg2')s.msg2=e.target.value});
+app.addEventListener('change',e=>{if(e.target.name==='m'){s.mode=e.target.value;s.msg=null;show()}if(e.target.id==='rem')s.remember=e.target.checked});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.q){s.qty=Math.max(0,Math.min(CLAIM,s.qty+ +d.q));s.msg=null;show();app.querySelector(`[data-q="${d.q}"]`).focus();return}
+ if('send'in d){s.status='waiting';s.screen='sent'}
+ else if('stop'in d){s.wasSent=s.screen==='sent';s.screen='stopped'}
+ else if('reset'in d)s=fresh();
+ else if('trust'in d){s.trust=!s.trust;s.mode=s.trust?'accept':'ask';s.qty=CLAIM;s.msg=null}
+ else if(d.s)s.status=d.s;
+ else if(d.go){s.screen=d.go;if(d.go==='late')s.late=true;if(d.go==='photos')s.late=false}
+ show(true)});
+show();
+</script></body></html>
