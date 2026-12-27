@@ -8,4 +8,3 @@ By Abhinav Madaan, BITS Pilani, for the Razorpay AI APM Assignment (Track 1: Rec
 - [`build-log.md`](build-log.md): how AI was used and what I decided
 - [`sources.md`](sources.md): the evidence and its limits
 
-This is a student concept, not a Razorpay product. The data is invented and the AI output is scripted.
